@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Account tokens (`cpat_`): new `account_token:` option (env `CONCIERGE_ACCOUNT_TOKEN`) and `client.account` (`me`, `guilds`, `tokens.list/create/revoke`, raw `request(method, path, body, query:)`, `guild(id).request(...)`) for every dashboard route.
+
 ## 0.1.0 (2026-12-08)
 
 - Initial release: `ConciergeTickets::Client`.

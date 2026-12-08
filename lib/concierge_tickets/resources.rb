@@ -80,5 +80,41 @@ module ConciergeTickets
       def summary = req("GET", "/csat")
       def responses(limit: nil, min_rating: nil) = req("GET", "/csat/responses", { limit: limit, minRating: min_rating })
     end
+
+    # Dashboard routes with the account token (cpat_). Path relative to /api/v1, or to /api/v1/guilds/{id} via #guild.
+    class Dashboard
+      def initialize(client, prefix = "")
+        @client = client
+        @prefix = prefix
+      end
+
+      def request(method, path, body = nil, query: nil)
+        @client.dashboard(method, "#{@prefix}/#{path.to_s.delete_prefix("/")}", query: query, body: body)
+      end
+    end
+
+    class AccountTokens < Dashboard
+      def list = request("GET", "/auth/tokens")
+      # Returns { "id", "name", "token", "prefix", "createdAt" }; the token is shown only once.
+      def create(name) = request("POST", "/auth/tokens", { name: name })
+      def revoke(token_id) = request("DELETE", "/auth/tokens/#{URI.encode_www_form_component(token_id.to_s)}")
+    end
+
+    # client.account: acts as the dashboard user on every dashboard route.
+    class Account < Dashboard
+      attr_reader :tokens
+
+      def initialize(client)
+        super
+        @tokens = AccountTokens.new(client)
+      end
+
+      def me = request("GET", "/auth/me")
+      def guilds = request("GET", "/auth/guilds")
+      # Guild-scoped requests; defaults to the client's guild_id.
+      def guild(guild_id = nil)
+        Dashboard.new(@client, "/guilds/#{guild_id ? URI.encode_www_form_component(guild_id.to_s) : @client.guild}")
+      end
+    end
   end
 end

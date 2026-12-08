@@ -55,6 +55,20 @@ client.csat.responses(min_rating: 4)
 
 Responses are plain Hashes/Arrays with the API's camelCase string keys (see the API's OpenAPI schemas).
 
+## Account token (full account access)
+
+An account token (`cpat_...`) acts as you on every dashboard route across all servers you manage. It is only used by `client.account`; never for the `/ext` REST API.
+
+```ruby
+client = ConciergeTickets::Client.new(account_token: "cpat_...", guild_id: "123") # or CONCIERGE_ACCOUNT_TOKEN
+client.account.me
+client.account.guilds
+new_token = client.account.tokens.create("ci")   # new_token["token"] is shown once
+client.account.tokens.revoke(new_token["id"])
+client.account.request("GET", "/guilds/123/panels")  # any /api/v1 dashboard route
+client.account.guild.request("PATCH", "/panels/p1", { name: "Support" })
+```
+
 ## Tools
 
 Every tool has a method with snake_case keyword arguments. They are generated from the tool catalog:
